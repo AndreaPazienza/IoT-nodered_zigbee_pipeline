@@ -1,0 +1,780 @@
+[
+    {
+        "id": "dd983ab76e667cf3",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ee319ad535eccc1d",
+        "type": "inject",
+        "z": "dd983ab76e667cf3",
+        "name": "Generate ID",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 320,
+        "y": 120,
+        "wires": [
+            [
+                "53059c03e4496f8d"
+            ]
+        ]
+    },
+    {
+        "id": "3ca793938c18ca13",
+        "type": "function",
+        "z": "dd983ab76e667cf3",
+        "name": "Append No.",
+        "func": "//Modify the message payload for CSV formatting\nmsg.payload = {\n  \"No.\": msg.N,                 //Append the row number\n  \"ID\": msg.payload[\"id\"],\n  \"TIMESTAMP\": msg.payload[\"timestamp\"]\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 630,
+        "y": 220,
+        "wires": [
+            [
+                "2d10a9b5ef2487e2"
+            ]
+        ]
+    },
+    {
+        "id": "fd4f8dde4c222d30",
+        "type": "mqtt out",
+        "z": "dd983ab76e667cf3",
+        "name": "Publish ID",
+        "topic": "challenge3/id_generator",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "5146fe0c1c78364a",
+        "x": 890,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "2d10a9b5ef2487e2",
+        "type": "csv",
+        "z": "dd983ab76e667cf3",
+        "name": "Create ID Log",
+        "spec": "rfc",
+        "sep": ",",
+        "hdrin": true,
+        "hdrout": "once",
+        "multi": "one",
+        "ret": "\n",
+        "temp": "No.,ID,TIMESTAMP",
+        "skip": "1",
+        "strings": true,
+        "include_empty_strings": "",
+        "include_null_values": "",
+        "x": 880,
+        "y": 220,
+        "wires": [
+            [
+                "ac77db2ee57cd88c"
+            ]
+        ]
+    },
+    {
+        "id": "ac77db2ee57cd88c",
+        "type": "file",
+        "z": "dd983ab76e667cf3",
+        "name": "Save ID Log",
+        "filename": "path_to_log_id_CSV",
+        "filenameType": "str",
+        "appendNewline": false,
+        "createDir": false,
+        "overwriteFile": "false",
+        "encoding": "none",
+        "x": 1130,
+        "y": 220,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "993189bc105e86c2",
+        "type": "mqtt in",
+        "z": "dd983ab76e667cf3",
+        "name": "Subscribe ID",
+        "topic": "challenge3/id_generator",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "5146fe0c1c78364a",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 290,
+        "y": 360,
+        "wires": [
+            [
+                "3b99a65e5858dfd0"
+            ]
+        ]
+    },
+    {
+        "id": "3b99a65e5858dfd0",
+        "type": "json",
+        "z": "dd983ab76e667cf3",
+        "name": "Decode ID",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 290,
+        "y": 460,
+        "wires": [
+            [
+                "e9607717d9d48323"
+            ]
+        ]
+    },
+    {
+        "id": "edfa0e02c6cafca5",
+        "type": "file in",
+        "z": "dd983ab76e667cf3",
+        "name": "Read Input",
+        "filename": "path_to_challenge3_CSV",
+        "filenameType": "str",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 590,
+        "y": 580,
+        "wires": [
+            [
+                "c259bc2d1d9b8d1f"
+            ]
+        ]
+    },
+    {
+        "id": "c259bc2d1d9b8d1f",
+        "type": "csv",
+        "z": "dd983ab76e667cf3",
+        "name": "Parse Input",
+        "spec": "rfc",
+        "sep": ",",
+        "hdrin": true,
+        "hdrout": "none",
+        "multi": "mult",
+        "ret": "\\r\\n",
+        "temp": "",
+        "skip": "0",
+        "strings": true,
+        "include_empty_strings": "",
+        "include_null_values": "",
+        "x": 580,
+        "y": 480,
+        "wires": [
+            [
+                "4c52c63024d77134"
+            ]
+        ]
+    },
+    {
+        "id": "504b010441ddeb9b",
+        "type": "switch",
+        "z": "dd983ab76e667cf3",
+        "name": "Switch Packet",
+        "property": "packetClass",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "zcl",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "link",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 840,
+        "y": 480,
+        "wires": [
+            [
+                "398e59e3e958b34c",
+                "625aefbb7069fcf1"
+            ],
+            [
+                "81db8422284fc89e"
+            ]
+        ]
+    },
+    {
+        "id": "398e59e3e958b34c",
+        "type": "function",
+        "z": "dd983ab76e667cf3",
+        "name": "Build Payload",
+        "func": "//Read the selected CSV row\nconst row = msg.payload || {};\n\n//Convert addresses to hexadecimal only if needed\nfunction toHex(v) {\n    if (v === undefined || v === null || v === \"\") return \"\";\n    const s = String(v).trim().toLowerCase();\n    if (s.startsWith(\"0x\")) return s;\n    const n = Number(v);\n    if (isNaN(n)) return String(v).trim()\n    ;\n    return \"0x\" + n.toString(16).padStart(4, \"0\");\n}\n\n//Build the MQTT topic from the ZigBee source device name\nconst topic = \"ZigBee/\" + (row[\"Device Name ZigBee Source\"] || \"\");\n\n//Create the outgoing MQTT message\nmsg.topic = topic;\nmsg.payload = {\n    timestamp: Math.floor(Date.now() / 1000),\n    id: msg.subId,\n    \"wpan.src\": toHex(row[\"Source Address\"]),\n    \"wpan.dst\": toHex(row[\"Destination Address\"]),\n    \"zbee.src\": toHex(row[\"Source Address ZigBee\"]),\n    \"zbee.dst\": toHex(row[\"Destination Address ZigBee\"]),\n    topic: topic,\n    payload: row[\"Command String\"] || \"\"\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1120,
+        "y": 440,
+        "wires": [
+            [
+                "12ca752a9d073c62"
+            ]
+        ]
+    },
+    {
+        "id": "12ca752a9d073c62",
+        "type": "delay",
+        "z": "dd983ab76e667cf3",
+        "name": "Rate Limit",
+        "pauseType": "rate",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "10",
+        "nbRateUnits": "1",
+        "rateUnits": "minute",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 1360,
+        "y": 440,
+        "wires": [
+            [
+                "e6ca8103896fb753"
+            ]
+        ]
+    },
+    {
+        "id": "e6ca8103896fb753",
+        "type": "mqtt out",
+        "z": "dd983ab76e667cf3",
+        "name": "Publish ZigBee Output",
+        "topic": "",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "5146fe0c1c78364a",
+        "x": 1640,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "625aefbb7069fcf1",
+        "type": "function",
+        "z": "dd983ab76e667cf3",
+        "name": "Build Filtered Elements",
+        "func": "//Parse the field\nfunction parseField(str, key) {\n    \n    //Try to read the field as an array\n    var arrRe = new RegExp(\"'\" + key + \"':\\\\s*\\\\[([^\\\\]]*)\\\\]\");\n    var m = str.match(arrRe);\n    if (m) {\n        var items = [];\n        var itemRe = /'([^']*)'/g;\n        var im;\n\n        while ((im = itemRe.exec(m[1])) !== null) {\n            items.push(im[1]);\n        }\n\n        return items;\n    }\n\n    //Try to read the field as a single string\n    var scRe = new RegExp(\"'\" + key + \"':\\\\s*'([^']*)'\");\n    var m2 = str.match(scRe);\n    if (m2) {\n        return m2[1];\n    }\n\n    return null;\n}\n\n//Map the data type to the value bucket name\nfunction dataTypeToField(dt) {\n \n    var m = dt.match(/(\\d+)-Bit (Signed|Unsigned) Integer/);\n\n    if (m) {\n        if (m[2] === 'Signed') {\n            return 'Int' + m[1];\n        } else {\n            return 'Uint' + m[1];\n        }\n    }\n\n    if (dt.indexOf('Boolean') >= 0) {\n        return 'Boolean';\n    }\n\n    return null;\n}\n\n//Remove the hexadecimal suffix from numeric values\nfunction stripHex(v) {\n    \n    if (typeof v !== 'string') {\n        return v;\n    }\n\n    var m = v.match(/^(-?\\d+)(?:\\s*\\(0x[0-9a-fA-F]+\\))?$/);\n\n    if (m) {\n        return m[1];\n    }\n\n    return v;\n}\n\n//Remove the trailing hex code from labels\nfunction stripParen(v) {\n\n    return (v || '').replace(/\\s*\\(0x[0-9a-fA-F]+\\)\\s*$/, '');\n}\n\nconst row = msg.payload;\nconst cmdStr = row['Command String'] || '';\nconst ts = Math.floor(Date.now() / 1000);\n\nconst targets = ['Active Power', 'RMS Current', 'RMS Voltage'];\n\n//Stop if no target attribute is present\nif (!targets.some(function (t) {\n    return cmdStr.indexOf(t) >= 0;\n})) {\n    return null;\n}\n\nconst attrsRaw = parseField(cmdStr, 'Attribute');\nconst statusRaw = parseField(cmdStr, 'Status');\nconst dtypeRaw = parseField(cmdStr, 'Data Type');\nconst seq = parseField(cmdStr, 'Sequence Number') || '';\n\nlet attrsArr = [];\nif (Array.isArray(attrsRaw)) {\n    attrsArr = attrsRaw;\n} else if (attrsRaw) {\n    attrsArr = [attrsRaw];\n}\n\nif (attrsArr.length === 0) {\n    return null;\n}\n\nlet statusArr = [];\nif (Array.isArray(statusRaw)) {\n    statusArr = statusRaw;\n} else if (statusRaw) {\n    statusArr = [statusRaw];\n}\n\nlet dtypeArr = [];\nif (Array.isArray(dtypeRaw)) {\n    dtypeArr = dtypeRaw;\n} else if (dtypeRaw) {\n    dtypeArr = [dtypeRaw];\n}\n\nconst typeIdx = {};\nlet no = flow.get('filteredNo') || 0;\nconst out = [];\n\n//Build one CSV row for each valid target attribute\nfor (let i = 0; i < attrsArr.length; i++) {\n    const attrName = stripParen(attrsArr[i]);\n    const statusName = stripParen(statusArr[i] || '');\n    const dtName = stripParen(dtypeArr[i] || '');\n    const fieldName = dataTypeToField(dtypeArr[i] || '');\n    let val = '';\n\n    if (fieldName) {\n        const idx = typeIdx[fieldName] || 0;\n        const bucket = parseField(cmdStr, fieldName);\n\n        if (Array.isArray(bucket)) {\n            val = stripHex(bucket[idx] || '');\n        } else if (typeof bucket === 'string') {\n            if (idx === 0) {\n                val = stripHex(bucket);\n            } else {\n                val = '';\n            }\n        }\n\n        typeIdx[fieldName] = idx + 1;\n    }\n\n    //Keep only the requested attributes\n    if (targets.indexOf(attrName) < 0) {\n        continue;\n    }\n\n    //Skip unsupported data types\n    if (!fieldName) {\n        continue;\n    }\n\n    //Skip incomplete rows\n    if (statusName === '') {\n        continue;\n    }\n\n    if (dtName === '') {\n        continue;\n    }\n\n    if (val === '') {\n        continue;\n    }\n\n    no += 1;\n    out.push({\n        'No.': no,\n        'Timestamp': ts,\n        'Sequence Number': seq,\n        'Attribute': attrName,\n        'Status': statusName,\n        'Data Type': dtName,\n        'Data Value': val\n    });\n}\n\n//Stop if nothing valid was extracted\nif (out.length === 0) {\n    return null;\n}\n\nflow.set('filteredNo', no);\nmsg.payload = out;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1290,
+        "y": 340,
+        "wires": [
+            [
+                "da019c841c991c68",
+                "1f08c56aa080f41e"
+            ]
+        ]
+    },
+    {
+        "id": "538535af6a1bc0b1",
+        "type": "file",
+        "z": "dd983ab76e667cf3",
+        "name": "Save Filtered Elems",
+        "filename": "path_to_filtered_elems_CSV",
+        "filenameType": "str",
+        "appendNewline": false,
+        "createDir": false,
+        "overwriteFile": "false",
+        "encoding": "none",
+        "x": 2000,
+        "y": 220,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "da019c841c991c68",
+        "type": "csv",
+        "z": "dd983ab76e667cf3",
+        "name": "Create Filtered Elems",
+        "spec": "rfc",
+        "sep": ",",
+        "hdrin": true,
+        "hdrout": "once",
+        "multi": "one",
+        "ret": "\n",
+        "temp": "No.,Timestamp,Sequence Number,Attribute,Status,Data Type,Data Value",
+        "skip": "1",
+        "strings": true,
+        "include_empty_strings": "",
+        "include_null_values": "",
+        "x": 1660,
+        "y": 220,
+        "wires": [
+            [
+                "538535af6a1bc0b1"
+            ]
+        ]
+    },
+    {
+        "id": "ffe1708deadb0633",
+        "type": "function",
+        "z": "dd983ab76e667cf3",
+        "name": "Compute N",
+        "func": "//Read the original ID from the subscribed message\nlet id = msg.payload[\"id\"];\n\n//Save the original ID for later use\nmsg.subId = id;\n\n//Compute N as ID modulo 5218\nmsg.N = id % 5218;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 290,
+        "y": 680,
+        "wires": [
+            [
+                "edfa0e02c6cafca5"
+            ]
+        ]
+    },
+    {
+        "id": "4c52c63024d77134",
+        "type": "function",
+        "z": "dd983ab76e667cf3",
+        "name": "Match Packet",
+        "func": "//Find the CSV row matching Packet Number = N\nconst row = msg.payload.find(x => Number(x[\"Packet Number\"]) === Number(msg.N));\n\n//Return null if no matching row found\nif (!row) return null;\n\n//Replace the payload with the selected row\nmsg.payload = row;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 360,
+        "wires": [
+            [
+                "34351e3ebadac610"
+            ]
+        ]
+    },
+    {
+        "id": "1f08c56aa080f41e",
+        "type": "function",
+        "z": "dd983ab76e667cf3",
+        "name": "Split Values",
+        "func": "//Read the selected CSV row\nconst rows = msg.payload;\n\n//Check that the payload is an array\nif (!Array.isArray(rows)) {\n    return [null, null];\n}\n\n//Prepare the output arrays\nconst current = [];\nconst voltage = [];\n\n//Scan all extracted rows\nfor (const r of rows) {\n    const v = r[\"Data Value\"];\n\n    //Skip empty values\n    if (v === \"\" || v === null || v === undefined) {\n        continue;\n    }\n\n    const num = Number(v);\n\n    //Skip non-numeric values\n    if (isNaN(num)) {\n        continue;\n    }\n\n    //Send RMS Current values to the first output\n    if (r.Attribute === \"RMS Current\") {\n        current.push({ payload: num, topic: \"RMS Current\" });\n    }\n\n    //Send RMS Voltage values to the second output\n    else if (r.Attribute === \"RMS Voltage\") {\n        voltage.push({ payload: num, topic: \"RMS Voltage\" });\n    }\n}\n\n//Return only non-empty outputs\nlet out1 = null;\nlet out2 = null;\n\nif (current.length > 0) {\n    out1 = current;\n}\n\nif (voltage.length > 0) {\n    out2 = voltage;\n}\n\nreturn [out1, out2];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1650,
+        "y": 340,
+        "wires": [
+            [
+                "f0a57ab1098626f6"
+            ],
+            [
+                "462475f8405ae7b6"
+            ]
+        ]
+    },
+    {
+        "id": "f0a57ab1098626f6",
+        "type": "ui_chart",
+        "z": "dd983ab76e667cf3",
+        "name": "RMS Current Chart",
+        "group": "cae021b81a52afc4",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "label": "RMS Current",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1910,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "462475f8405ae7b6",
+        "type": "ui_chart",
+        "z": "dd983ab76e667cf3",
+        "name": "RMS Voltage Chart",
+        "group": "cae021b81a52afc4",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "label": "RMS Voltage",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#d62728",
+            "#ff9896",
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1910,
+        "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e9607717d9d48323",
+        "type": "function",
+        "z": "dd983ab76e667cf3",
+        "name": "Gate 200 Messages",
+        "func": "//Set the maximum number of ID messages\nconst max = 200;\n\n//Read and update the processed message counter\nconst counter = (flow.get('idCount') || 0) + 1;\nflow.set('idCount', counter);\n\n//Stop processing after the limit is exceeded\nif (counter> max) {\n    return [null, null];\n}\n\n//Send completion message when the limit is reached\nif (counter >= max) {\n    return [msg, { payload: 'done' }];\n}\n\nreturn [msg, null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 300,
+        "y": 560,
+        "wires": [
+            [
+                "ffe1708deadb0633"
+            ],
+            [
+                "349c29bcc4e088d2"
+            ]
+        ]
+    },
+    {
+        "id": "81db8422284fc89e",
+        "type": "function",
+        "z": "dd983ab76e667cf3",
+        "name": "Store Link Status",
+        "func": "//Read the selected CSV row\nconst row = msg.payload;\nconst cmdStr = row[\"Command String\"] || \"\";\nlet source = row[\"Source Address ZigBee\"];\n\n//Stop if the ZigBee source address is missing\nif (source === undefined || source === null || source === \"\") return null;\n\n//Normalize the source address\nsource = String(source).trim().toLowerCase();\n\n//Read the stored link-cost map from flow context\nconst map = flow.get(\"linkCost\") || {};\nif (!map[source]) map[source] = {};\n\n//Extract destination address and outgoing cost from Link Status entries\nconst re = /'Address':\\s*'(0x[0-9a-fA-F]+)'.*?'Outgoing Cost':\\s*'(\\d+)'/g;\n\nlet m, n = 0;\n\n//Update the stored outgoing cost for each destination\nwhile ((m = re.exec(cmdStr)) !== null) {\n    const destination = m[1].toLowerCase();\n    const cost = parseInt(m[2], 10);\n    map[source][destination] = cost;\n    n ++;\n}\n\n//Save the updated map\nflow.set(\"linkCost\", map);\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1130,
+        "y": 540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "349c29bcc4e088d2",
+        "type": "delay",
+        "z": "dd983ab76e667cf3",
+        "name": "Delay",
+        "pauseType": "delay",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 590,
+        "y": 680,
+        "wires": [
+            [
+                "58b2ecfb4db5ff97"
+            ]
+        ]
+    },
+    {
+        "id": "58b2ecfb4db5ff97",
+        "type": "function",
+        "z": "dd983ab76e667cf3",
+        "name": "Finalize Results",
+        "func": "//Read stored link costs from flow context\nconst map = flow.get('linkCost') || {};\nconst sources = Object.keys(map);\n\n//Convert addresses to hexadecimal only if needed\nfunction toHex(v) {\n    if (v === undefined || v === null || v === \"\") return \"\";\n    const s = String(v).trim().toLowerCase();\n    if (s.startsWith(\"0x\")) return s;\n    const n = Number(v);\n    if (isNaN(n)) return String(v).trim();\n    return \"0x\" + n.toString(16).padStart(4, \"0\");\n}\n\n//Stop if no link costs were collected\nif (sources.length === 0) return [null, null];\n\n//Initialize rows and counter\nconst rows = [];\nlet n = 1;\n\n//Build rows for CSV formatting\nfor (const s of sources) {\n    for (const d of Object.keys(map[s])) {\n        rows.push({ 'No.': n, 'Source': toHex(s), 'Destination': toHex(d), 'Cost': map[s][d] });\n        n ++;\n    }\n}\n\n//Find the smallest source address\nconst minSource = sources.slice().sort((a, b) => Number(a) - Number(b))[0];\n\n//Sort destination addresses for the smallest address\nconst destinations = Object.keys(map[minSource]).sort((a, b) => Number(a) - Number(b));\n\n//Prepare ThingSpeak messages\nconst tsMessages = destinations.map(d => ({ payload: { field1: map[minSource][d] } }));\n\nreturn [{ payload: rows }, tsMessages];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 840,
+        "y": 680,
+        "wires": [
+            [
+                "ba1cf7fc94279b99"
+            ],
+            [
+                "abf18e8da4e7e686"
+            ]
+        ]
+    },
+    {
+        "id": "ba1cf7fc94279b99",
+        "type": "csv",
+        "z": "dd983ab76e667cf3",
+        "name": "Create Outgoing Cost",
+        "spec": "rfc",
+        "sep": ",",
+        "hdrin": true,
+        "hdrout": "once",
+        "multi": "one",
+        "ret": "\n",
+        "temp": "No.,Source,Destination,Cost",
+        "skip": "1",
+        "strings": true,
+        "include_empty_strings": "",
+        "include_null_values": "",
+        "x": 1100,
+        "y": 640,
+        "wires": [
+            [
+                "3985b120ef705329"
+            ]
+        ]
+    },
+    {
+        "id": "3985b120ef705329",
+        "type": "file",
+        "z": "dd983ab76e667cf3",
+        "name": "Save Outgoing Cost",
+        "filename": "path_to_outgoing_cost_CSV",
+        "filenameType": "str",
+        "appendNewline": false,
+        "createDir": false,
+        "overwriteFile": "true",
+        "encoding": "none",
+        "x": 1360,
+        "y": 640,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "abf18e8da4e7e686",
+        "type": "delay",
+        "z": "dd983ab76e667cf3",
+        "name": "ThingSpeak Rate",
+        "pauseType": "rate",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "20",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 1110,
+        "y": 740,
+        "wires": [
+            [
+                "9107db765f1f5617"
+            ]
+        ]
+    },
+    {
+        "id": "9107db765f1f5617",
+        "type": "http request",
+        "z": "dd983ab76e667cf3",
+        "name": "ThingSpeak Update",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "query",
+        "url": "https://api.thingspeak.com/update?api_key=YOUR_WRITE_API_KEY",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 1360,
+        "y": 740,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "53059c03e4496f8d",
+        "type": "function",
+        "z": "dd983ab76e667cf3",
+        "name": "Create ID",
+        "func": "//Initialize the counter\nlet n = context.get(\"n\") || 1;\n\n//Stop processing the messages after the limit\nif(n > 200) return null;\n\n//Append the number of the message\nmsg.N = n;\n\n//Build the message payload\nmsg.payload = {\n  \"id\": Math.floor(Math.random() * 30001),\n  \"timestamp\": Math.floor(Date.now() / 1000)\n};\n\n//Update the counter\ncontext.set(\"n\", n + 1);\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 620,
+        "y": 120,
+        "wires": [
+            [
+                "fd4f8dde4c222d30",
+                "3ca793938c18ca13"
+            ]
+        ]
+    },
+    {
+        "id": "34351e3ebadac610",
+        "type": "function",
+        "z": "dd983ab76e667cf3",
+        "name": "Classify Packet",
+        "func": "//Read the command string and the packet status from the row\nconst row = msg.payload;\nconst cmd = String(row[\"Command String\"] || \"\");\nconst packetType = String(row[\"Packet Type\"] || \"\");\n\n//Set the flag if the packet contains a ZcL Layer\nlet hasZclLayer = cmd.includes(\"Layer ZBEE_ZCL\");\n\n//Set the flag if the packet conatins a Link Status message\nlet hasLinkStatus = packetType.includes(\"Link Status (0x08)\");\n\n//Add a packet class to route the packet through the switch\nif (hasZclLayer) {\n    msg.packetClass = \"zcl\";\n} else if (hasLinkStatus) {\n    msg.packetClass = \"link\";\n} else {\n    msg.packetClass = \"ignore\";\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 840,
+        "y": 360,
+        "wires": [
+            [
+                "504b010441ddeb9b"
+            ]
+        ]
+    },
+    {
+        "id": "5146fe0c1c78364a",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "localhost",
+        "port": "1884",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "cae021b81a52afc4",
+        "type": "ui_group",
+        "name": "Charts",
+        "tab": "5b38ac8bd9ec5fa4",
+        "order": 1,
+        "disp": true,
+        "width": "12",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "5b38ac8bd9ec5fa4",
+        "type": "ui_tab",
+        "name": "Challenge3",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "4486ecb5d582c9ca",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
