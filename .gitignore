@@ -1,0 +1,17 @@
+# Node-RED runtime files
+node_modules/
+.config.*.json
+.flows*.json.backup
+*.backup
+
+# Node-RED credentials (never commit API keys or passwords)
+flows_cred.json
+*_cred.json
+
+# Logs
+*.log
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*~
