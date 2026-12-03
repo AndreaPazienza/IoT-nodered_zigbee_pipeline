@@ -1,6 +1,6 @@
 # ZigBee Data Pipeline with Node-RED
 
-Challenge project for the Internet of Things course at Politecnico di Milano. The project implements a pipeline that routes ZigBee data over MQTT to CSV files, a dashboard and ThingSpeak, developed as a Node-RED flow. The repository contains the flow, its input and output files and the challenge report.
+Project for the Internet of Things course at Politecnico di Milano. The project implements a pipeline that routes ZigBee data over MQTT to CSV files, a dashboard and ThingSpeak, developed as a Node-RED flow. The repository contains the flow, its input and output files and the project report.
 
 ---
 
@@ -21,7 +21,7 @@ ZigBee Cluster Library (ZCL) packets are republished to per-device MQTT topics, 
     - `id_log.csv`: Log of the generated IDs and their timestamps.
     - `filtered_elems.csv`: Active power, RMS current and RMS voltage values extracted from ZCL packets.
     - `outgoing_cost.csv`: Outgoing link costs between ZigBee nodes, taken from Link Status packets.
-- `Deliverables/`: Contains the challenge report.
+- `Deliverables/`: Contains the project report.
 
 ---
 
@@ -36,8 +36,8 @@ ZigBee Cluster Library (ZCL) packets are republished to per-device MQTT topics, 
 
 ## Documentation
 
-- [Challenge report](Deliverables/Report.pdf)
-- [ThingSpeak channel](https://thingspeak.mathworks.com/channels/3376934) with the published outgoing link costs
+- [Project report](Deliverables/Report.pdf)
+- [ThingSpeak channel](https://thingspeak.mathworks.com/channels/3376934)
 
 ---
 
